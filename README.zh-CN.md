@@ -1,0 +1,100 @@
+# Agent Skills
+
+[English](README.md) · [版本记录](CHANGELOG.md)
+
+这两个 Skill 可以独立使用。用 **Story Driven Development** 组织跨端、跨仓库开发，用 **Git Workflow** 管理分支、人工评审和 PR 合并。两份 Skill 的指令均为中文。
+
+## 第一次使用
+
+先安装 Git 和带 `npx` 的 Node.js。在项目目录执行下方命令，即可为该项目的 Codex 安装 Story Driven Development。
+
+```sh
+npx skills add yangyangxian/agent-skills --skill story-driven-development -a codex
+```
+
+在该项目中新开会话，试着发送以下需求。
+
+> 用 $story-driven-development 规划 Web 和移动端的操作日志日期筛选。拆出第一个 Story、包含的 Feature 以及每个 Feature 的验收项。只输出计划，先不要改代码或操作 Git。
+
+你应该能看到一张进度表，每个 Feature 占一行，列出进度和下一步。例如，选择日期和清空日期是同一项筛选功能的两项验收，导出筛选结果可以作为单独的 Feature。
+
+## 选择工作流程
+
+| Skill | 适用场景 | 可以这样说 |
+| --- | --- | --- |
+| [story-driven-development](skills/story-driven-development/SKILL.md) | 按 Story 建分支、评审、合并，按 Feature 组织原型、开发、验证和独立复核 | “继续 S01，先核对已确认的原型和本地改动，列出下一步。” |
+| [git-workflow](skills/git-workflow/SKILL.md) | 选择分支或 worktree，保留本地改动供人工评审，授权后合并并清理分支 | “用 git-workflow 检查当前分支，建议在哪里开始修复，暂时不要改动。” |
+
+同时使用时，可以直接说明分支和提交偏好，例如“按 Story 建分支，所有改动先保留到我评审后再提交”。
+
+## 选择客户端和安装范围
+
+使用 [Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) 查看仓库中的 Skill，或进入交互式安装。
+
+```sh
+# 只查看，不安装
+npx skills add yangyangxian/agent-skills --list
+
+# 交互选择 Skill、客户端和安装范围
+npx skills add yangyangxian/agent-skills
+```
+
+也可以直接选择下面一条命令。`-g` 表示对当前用户的所有项目生效，去掉它就只安装到当前项目。
+
+```sh
+# Codex
+npx skills add yangyangxian/agent-skills --skill story-driven-development -a codex -g
+
+# Claude Code
+npx skills add yangyangxian/agent-skills --skill story-driven-development -a claude-code -g
+
+# Cursor
+npx skills add yangyangxian/agent-skills --skill story-driven-development -a cursor -g
+```
+
+- 单独安装 Git 工作流时，把 `--skill` 后的名称换成 `git-workflow`。
+- 同时安装到多个客户端时，使用 `-a codex claude-code cursor`。
+- 如需固定到首发版本，在[支持 Git 标签的 CLI 版本](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)中，把仓库名替换为 `yangyangxian/agent-skills@v1.0.0`。
+
+也可以直接把这句话发给 Agent。
+
+> 请从 https://github.com/yangyangxian/agent-skills 只安装 story-driven-development，供当前客户端的所有项目使用。确认客户端能发现它，保留其他 Skill 和我的全局指令。
+
+### 验证安装
+
+全局安装后运行 `npx skills list -g`，项目安装后在项目内运行 `npx skills list`。必要时新开一次会话，让 Agent 说出实际加载的 Skill 名称和评审步骤。
+
+- [Codex](https://developers.openai.com/codex/skills/) 可使用 `$story-driven-development`。
+- [Claude Code](https://code.claude.com/docs/en/skills) 可使用 `/story-driven-development`。
+- 其他支持 Skill 的客户端可以在提示中写明完整名称。
+
+如果 CLI 暂不支持你的客户端，把 `skills/` 下需要的整个文件夹复制到[对应的技能目录](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)，保留其中的 `SKILL.md`、`agents/` 和 `references/`。项目级安装后，请从该项目打开会话。习惯从多仓库的上层目录工作时，可选择全局安装。
+
+### 将 Git 工作流设为默认
+
+CLI 负责安装文件。[git-workflow](skills/git-workflow/SKILL.md) 另有“安装时”说明。如果希望它成为默认流程，请将下面这句话并入客户端的用户级指令，例如 Codex 的 `~/.codex/AGENTS.md`。保留其他配置，已有等效规则可跳过。
+
+> 在 Git 仓库中开始或继续开发、处理 review 反馈或合并代码前，先读取并遵循 `git-workflow` skill。
+
+按照这套约定，人工评审后说 **“合并代码”**，即授权提交评审范围内的改动、推送、创建或复用 PR，在必需检查通过后使用 Rebase and merge 合入，并清理已合并的分支。如果团队另有流程，请在开始任务时说明。
+
+## 原型与验收
+
+涉及界面时，Story Driven Development 会先制作默认英文的多语言原型，确认后再实施。集成版本需要独立复核。如果客户端不支持子 Agent，可以准备交接材料交给独立评审者。缺少评审或真机验证证据时，保留待验项。详见[客户端能力适配](skills/story-driven-development/references/client-compatibility.md)和[进度表示例](skills/story-driven-development/references/progress-template.md)。
+
+## 检查、更新和卸载
+
+按需要选择一条命令。项目级安装请去掉 `-g`。
+
+```sh
+# 检查更新
+npx skills check
+
+# 更新全局安装的 Story Driven Development
+npx skills update story-driven-development -g
+
+# 从 Codex 卸载该 Skill
+npx skills remove story-driven-development -a codex -g
+```
+
+如果曾手动添加全局指令，停用对应流程时也请移除那一行。不同 CLI 版本支持的选项见[命令文档](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "按 Story 协作开发"
+  short_description: "评审默认英文的多语言原型，每个 Story 独立建分支，按 Feature 提交并在用户确认后合并"
+  default_prompt: "使用 $story-driven-development 组织这项长程开发，按真实设备尺寸评审多语言原型，每个 Story 在独立分支实施，等我确认后再合入主分支。"
