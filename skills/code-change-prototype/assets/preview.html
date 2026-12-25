@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代码变更预演</title>
+<style>
+:root{--ink:#192538;--muted:#687589;--line:#dfe4ec;--soft:#f5f7fb;--accent:#5145c5;--focus:#6857df;--violet:#eeecff;--red:#b83546;--delbg:#fff1f2;--green:#087653;--addbg:#e6f8ef;--blue:#295da7;--bluebg:#e9f1ff;--mono:"SFMono-Regular","Cascadia Code",Consolas,Menlo,monospace;--left:clamp(258px,19.7vw,344px);--right:clamp(345px,26.5vw,470px);--pad:clamp(16px,1.75vw,36px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:white;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}
+button{background:transparent;border:0;padding:0;text-align:inherit}
+button:hover{color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+button[disabled]{cursor:default}
+[hidden]{display:none!important}
+h1,h2,h3,p,pre{margin:0}b,strong,h2,h3{font-weight:600}
+code,pre,.mono{font-family:var(--mono);font-size:.94em;letter-spacing:-.025em;overflow-wrap:anywhere}
+.ic{vertical-align:middle;display:inline-block;width:17px;height:17px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.row,.btn,.between,.seg,.switch,.chips,.headtitle{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}.faint{color:var(--muted)}.small{font-size:12px}.grow{flex:1}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:31px;height:31px;border-radius:6px;color:#586579}
+.app-header{height:61px;display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:center;padding:0 20px;border-bottom:1px solid var(--line);box-shadow:0 1px 2px #1c294504;position:relative;z-index:2}
+.brand{gap:10px;white-space:nowrap}.logo{background:#5346c4;color:white;border-radius:9px;width:32px;height:32px;display:grid;place-items:center;flex-shrink:0}.logo .ic{width:22px;height:22px}
+.brand b{font-weight:650;font-size:16px;letter-spacing:.015em}.sep{width:1px;height:18px;background:var(--line);margin:0 5px}
+.repo{color:var(--muted);font-weight:500}
+.seg{border-radius:9px;background:#f1f3f7;border:1px solid #e7e9f1;padding:3px;gap:2px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:7px;color:#606c80;font-weight:550;font-size:13px;border:1px solid transparent;border-radius:6px;white-space:nowrap;padding:5px 15px}
+.seg button[aria-pressed=true]{background:white;border-color:#e1e4ec;box-shadow:0 1px 3px #1f2a4510;color:var(--accent)}
+.seg button:hover{color:var(--accent)}
+.meta{justify-content:flex-end;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.meta code{font-size:12px;color:#435064}.meta .ic{width:15px}.meta .iconbtn .ic{width:18px}
+#main{height:calc(100dvh - 61px);display:grid;grid-template-columns:var(--left) minmax(0,1fr) var(--right)}
+#left,#right,#center{min-height:0;display:flex;flex-direction:column;position:relative}
+#left{border-right:1px solid var(--line);background:#fbfcfe}
+#right{border-left:1px solid var(--line)}
+#center{background:#f6f8fc}
+.pane-top{min-height:54px;flex-shrink:0;padding:0 17px}
+.pane-top h2{font-size:14px}
+.count{color:#535e71;background:#e9edf3;display:inline-block;padding:0 7px;font-size:11px;border-radius:9px;line-height:19px;font-variant-numeric:tabular-nums}
+.search{background:white;border:1px solid #dce1ea;border-radius:7px;display:flex;align-items:center;padding:0 9px;gap:7px;color:var(--muted);margin:0 15px}
+.search input{flex:1;outline:none;border:none;padding:7px 0;font-size:13px;color:var(--ink);background:none}
+.search input::placeholder{color:#8590a2}.search:focus-within{border-color:var(--focus);box-shadow:0 0 0 2px #6955e317}
+kbd{font:12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:#fafbfc;color:#788295}
+.chips{justify-content:space-between;padding:12px 14px 13px;gap:4px;border-bottom:1px solid var(--line)}
+.chips button{display:flex;gap:5px;align-items:center;padding:3px;border-radius:5px;white-space:nowrap;font-size:12px;color:#4c586e}
+.chips button:hover,.chips button[aria-pressed=true]{background:#e7eaf3;box-shadow:0 0 0 1px #d3dae7}
+.mark{display:inline-grid;place-items:center;flex-shrink:0;background:var(--bluebg);color:var(--blue);font:650 11px/1 var(--mono);width:17px;height:17px;border-radius:4px;letter-spacing:0}
+.mark.A{background:#d9f4e8;color:#04744f}
+.mark.D{background:#ffe3e6;color:#b5253c}
+.mark.R{background:var(--violet);color:var(--accent)}
+.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d1d7e3 transparent}
+#fileList{padding:9px 9px 22px}
+.group+ .group{margin-top:5px}
+.grouphead{width:100%;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#56657c;padding:8px 5px}
+.grouphead .ic{width:14px;height:14px;transition:transform .15s}.grouphead[aria-expanded=false] .ic{transform:rotate(-90deg)}
+.grouphead span{font-size:11px;color:#758196;font-weight:500}
+.file{position:relative;display:flex;align-items:flex-start;width:100%;padding:8px;border:1px solid transparent;border-radius:6px;text-align:left;gap:8px;font-size:13px;color:#2f3c50;line-height:1.4}
+.file .mark{margin-top:1px}.file .file-name{overflow-wrap:anywhere}
+.file:hover,.ref:hover,.grouphead:hover{background:#eff2f9}
+.file.selected{background:#e9e8fc;border-color:#dad8fc;color:#4034ad;font-weight:550}
+.file.paired:not(.selected){background:#f0f3f9}
+.file small{display:block;color:#68758c;font-size:11px;margin-top:3px;font-weight:400}
+.file.selected small{color:#645da4}.file .path{color:#78869c}
+.empty{padding:22px 8px;color:var(--muted);font-size:13px}
+.tabs{display:flex;align-items:stretch;gap:23px;min-height:54px;border-bottom:1px solid var(--line);padding:0 20px}
+.tabs button:not(.iconbtn){position:relative;display:flex;align-items:center;justify-content:center;font-weight:550;color:#68758a;font-size:14px;gap:6px}
+.tabs button[aria-pressed=true]{color:var(--accent)}
+.tabs button[aria-pressed=true]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--focus);border-radius:2px}
+.tabs .iconbtn{align-self:center;margin-left:auto}.tabs button:not(.iconbtn):hover{color:var(--accent)}
+#inspect{padding:19px 19px 32px}
+.detail-head h2{font-size:18px;line-height:1.4;letter-spacing:-.01em;overflow-wrap:anywhere}
+.detail-head p{color:#4f5e74;font-size:13px;line-height:1.7;margin-top:8px;overflow-wrap:anywhere}
+.subtle{color:var(--muted);font-size:12px;line-height:1.55}
+.pill{font-size:11.5px;line-height:1.55;padding:2px 8px;border-radius:5px;font-weight:550;flex-shrink:0;background:#edf1f7;color:#536079;display:inline-flex;gap:4px;align-items:center}
+.pill.edit{background:var(--bluebg);color:var(--blue)}.pill.move{background:var(--violet);color:var(--accent)}
+.pill.plus,.plus{background:var(--addbg);color:var(--green)}
+.pill.minus,.minus{background:var(--delbg);color:var(--red)}
+.pill.warn{background:#fff1d8;color:#995811}
+.block{margin-top:17px}.block+.block{margin-top:13px}
+.block-title{font-size:12px;color:var(--muted);margin:0 0 6px;display:flex;align-items:center;gap:7px;font-weight:550}
+.block-title .pill{font-size:12px;padding:2px 6px}.block-title .pill .ic{width:13px;height:13px}
+.snippet{border:1px solid var(--line);border-radius:8px;background:#fbfcfe;overflow:hidden}
+.snippet.before{--hl:#ffe6e9;--text:#9f243a}
+.snippet.after{--hl:#d8f4e5;--text:#076745}
+.codefile{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.55;padding:8px 10px;width:100%;overflow-wrap:anywhere;border-bottom:1px solid #e4e8ef;color:#57627a;background:#f3f5f9}
+.codefile .ic{width:14px;height:14px;margin-top:2px}
+.codefile .ln{color:#6c7c93;flex-shrink:0;margin-left:auto;font-size:11px;font-family:var(--mono)}
+pre{white-space:pre-wrap;word-break:normal;font-size:12.5px;line-height:1.7;color:#273753;tab-size:2}
+.snippet pre{padding:10px 12px}
+pre .fn{color:#4b3bc5;font-weight:600}pre .type{color:#15649c}pre .muted{color:#64748b}
+pre mark{background:var(--hl);color:var(--text);padding:1px 2px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.review{border-top:1px solid var(--line);padding-top:16px;margin-top:19px}
+.cap{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-bottom:8px}
+.cap .ic{width:15px;height:15px;color:var(--accent)}
+.review p{font-size:13px;color:#415069;line-height:1.7;overflow-wrap:anywhere}
+.path{overflow-wrap:anywhere;font-size:11.5px;color:var(--muted)}
+.pathbar{margin-top:7px;align-items:flex-start}
+.pathbar button{flex-shrink:0}.pathbar .ic{height:14px;width:14px}
+#topbar{background:white;padding:17px var(--pad) 15px;flex-shrink:0;border-bottom:1px solid #dfe4ed}
+.headtitle{gap:13px;flex-wrap:wrap;row-gap:6px}
+.headtitle h1{font-size:20px;letter-spacing:.01em;font-weight:650}
+.route{display:flex;align-items:center;gap:7px;font-size:13px;color:#405174}
+.verb{color:#027053;background:#e0f5eb;border:1px solid #cceee1;padding:1px 5px;border-radius:4px;font:650 11px/1.45 var(--mono)}
+.scenes{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.scenes span{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:4px}
+.scenes span .ic{width:14px}
+.scenes button{color:#56637a;border:1px solid #dce2eb;background:white;font-size:12px;white-space:nowrap;padding:5px 10px;border-radius:6px;line-height:1.4}
+.scenes button[aria-pressed=true]{background:#eeecff;border-color:#bbb5f4;color:#4437bb;font-weight:600}
+.scenes button:hover{border-color:#9e97ea}
+#board{position:relative;container-type:inline-size;background-color:#f7f9fc;background-image:radial-gradient(#dfe5f0 0.8px,transparent .85px);background-size:15px 15px;background-position:center top}
+.boardwrap{margin:0 auto;padding:17px var(--pad) 22px;max-width:1140px}
+.toolbar{font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.toolbar .seg{padding:2px;border-radius:7px;background:#e9edf5;border-color:#dfe4ec}.toolbar .seg button{font-size:12px;padding:3px 11px;border-radius:5px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;align-items:center;color:#5f6e86;font-size:12px}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8a97aa;flex-shrink:0}
+.dot.old{background:#dc5360}.dot.new{background:#16a475}.dot.moved{background:#8068e2}.dot.change{background:#3973c9}
+.diagram{position:relative;--gap:clamp(65px,12cqw,116px);--distance:clamp(22px,3.3vh,44px)}
+.diagram .node{display:flex;position:relative;flex-direction:column;align-items:flex-start;justify-content:center;min-height:76px;padding:11px clamp(10px,1.8cqw,19px);gap:3px;border-radius:10px;border:1px solid #d6ddea;background:white;box-shadow:0 2px 4px #26375e08,0 1px 1px #293e6505;line-height:1.45;text-align:left;overflow-wrap:anywhere;color:var(--ink);transition:box-shadow .14s,border-color .14s}
+.diagram .node.old{border-color:#edcbd2;background:linear-gradient(90deg,#fff6f7,#fff 78%)}.diagram .node.new{border-color:#b9e2d3;background:linear-gradient(90deg,#f0fcf6,#fff 78%)}
+.diagram .node.pair{border-color:#9f98e6;border-style:dashed}
+.diagram .node.sel{border:1px solid #6d59de;box-shadow:0 0 0 1px #7966ed,0 0 0 5px #6b4cea13,0 3px 7px #3b30820b;background:#fff}
+.diagram button.node:hover{border-color:var(--focus);box-shadow:0 0 0 2px #6353db20}
+.diagram .node code{font-size:clamp(12px,1.8cqw,14px);letter-spacing:-.035em;font-weight:550;line-height:1.45}
+.diagram .node .owner{font-size:clamp(11px,1.65cqw,12.5px);color:#63728a;letter-spacing:.005em;overflow-wrap:anywhere}
+.diagram .node .label{display:flex;gap:6px;align-items:center;color:#53657d;font-size:12px;font-weight:550}
+.diagram .node .label .ic{width:14px;height:14px}
+.diagram .node.old .label{color:var(--red)}.diagram .node.new .label{color:var(--green)}
+.diagram .node.sel:after{position:absolute;content:"";background:#6b54d9;border-radius:10px;width:8px;height:8px;top:14px;right:12px;box-shadow:0 0 0 3px #ece9ff}
+.diagram .node.inactive{box-shadow:none;border-style:dashed;border-color:#cbd4e0;background:#f1f4f8;color:#7b879d}
+.diagram .node.inactive .label,.node.inactive .owner{color:#78849a}
+.diagram .node.inactive.sel{border-color:#7862e6}
+.diagram .common{width:fit-content;max-width:100%;margin:auto;align-items:center;text-align:center;gap:4px;padding:11px 23px;min-height:64px}
+.diagram .common .label{font-weight:500;flex-wrap:wrap;justify-content:center}
+.diagram .common.sel{padding-right:25px}
+.diagram .common code{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.diagram .common .ic{width:16px;height:16px}
+.level{display:grid;grid-template-columns:minmax(0,1fr) var(--gap) minmax(0,1fr);align-items:stretch}
+.join{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--blue);gap:1px;position:relative;font-size:11.5px;font-weight:550}
+.join.move{color:#7055c9}.join.quiet{color:#7b899d}
+.join svg{width:clamp(30px,6.8cqw,58px);height:12px}
+.connector{display:block;width:100%;height:var(--distance);overflow:visible;pointer-events:none}
+.diagram.solo{max-width:570px;margin:auto}.solo .level{display:flex}.solo .level .node{width:100%;align-items:center}
+.diagram .outcome{min-height:60px}
+.diagram .outcome .label{color:#27624e}
+.arch{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr);align-items:stretch}
+.arch .stack{display:flex;flex-direction:column;gap:14px;justify-content:space-evenly}
+.arch .stack.to{grid-column:3}
+.arch .node{min-height:74px;padding:10px 12px;width:100%}
+.arch .node code{font-size:clamp(11.5px,1.66cqw,14px)}
+.arch .node.unrelated{opacity:.6}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.archhead{display:grid;grid-template-columns:41% 18% 41%;padding-bottom:13px;text-align:center;color:#5a687f;font-size:12px}
+.archhead span:nth-child(2){color:var(--accent)}
+#foot{font-size:12px;color:#64718a;padding:10px var(--pad);border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#foot .ic{width:14px;height:14px;flex-shrink:0;color:var(--accent)}
+#foot span{flex:1}
+#foot button{color:var(--accent);font-size:12px}
+#foot button:hover{text-decoration:underline}
+#main.no-left{grid-template-columns:minmax(0,1fr) var(--right)}#main.no-left #left{display:none}
+#main.no-right{grid-template-columns:var(--left) minmax(0,1fr)}#main.no-right #right{display:none}
+#main.no-left.no-right{grid-template-columns:1fr}
+#shade{display:none}
+.mobileLeft,.mobileRight{display:none}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:20;background:#152338;color:white;border-radius:8px;padding:7px 14px;font-size:13px;box-shadow:0 4px 12px #1024482b}
+@media(min-width:1600px){
+ .file{font-size:14px}.detail-head p,.review p{font-size:14px}pre{font-size:13.5px}#inspect{padding:23px 24px}
+ .diagram .node{min-height:88px}.diagram .common{min-height:70px}.diagram{--distance:clamp(29px,4vh,54px)}
+}
+@media(max-height:820px){
+ #topbar{padding-top:12px;padding-bottom:12px}.scenes{margin-top:9px}
+ .boardwrap{padding-block:12px}.toolbar{margin-bottom:11px}
+ .diagram{--distance:23px}.diagram .node{min-height:69px;padding-block:8px;gap:1px}.diagram .common{min-height:55px}
+ #inspect{padding:15px 16px}.block{margin-top:12px}.snippet pre{line-height:1.55;padding:8px 10px}
+}
+@media(max-width:1230px){
+ :root{--left:244px;--right:323px;--pad:15px}.app-header{padding:0 13px;gap:10px}
+ .meta .history{display:none}.file{font-size:12.5px;padding:7px 5px}
+ .brand{gap:7px}.meta{gap:6px}.tabs{gap:13px;padding-inline:14px}
+ #inspect{padding-inline:14px}.chips{padding-inline:10px}.sep{margin-inline:1px}
+}
+@media(max-width:1120px){
+ #main,#main.no-left{grid-template-columns:minmax(0,1fr) var(--right)}
+ #main.no-right{grid-template-columns:1fr}
+ #left{position:fixed;inset:0 auto 0 0;width:min(345px,93vw);z-index:6;box-shadow:5px 0 30px #1a23482b}
+ #main:not(.no-left) #shade{display:block;position:fixed;inset:0;background:#27375346;z-index:5}
+ .mobileLeft{display:inline-flex}
+ .meta .hash,.meta .history{display:none}
+}
+@media(max-width:875px){
+ #main,#main.no-left,#main.no-right{grid-template-columns:1fr}
+ #right{position:fixed;inset:0 0 0 auto;width:min(410px,96vw);z-index:6;background:white;box-shadow:-5px 0 30px #1a23482b}
+ #main:not(.no-right) #shade{display:block;position:fixed;inset:0;background:#27375346;z-index:5}
+ .mobileRight{display:inline-flex}.meta{display:none}
+ .app-header{display:flex;justify-content:space-between}
+ .brand .repo,.brand .sep,.brand .slash{display:none}
+}
+@media(max-width:590px){
+ .app-header{height:51px;padding:0 10px;gap:5px}
+ #main{height:calc(100dvh - 51px)}
+ .brand b,.logo,.seg button .ic{display:none}.brand{gap:2px}.seg button{font-size:12px;padding:5px 9px}
+ .brand .pick select{font-size:13px}.headtitle{gap:7px}.headtitle h1{font-size:18px}.route{font-size:12px;flex-wrap:wrap}
+ .scenes{gap:5px}.scenes button{font-size:12px;padding:5px 7px}.scenes span{display:none}.toolbar{gap:10px}.legend{gap:8px}
+ .diagram{--gap:41px}.diagram .node{padding:9px 7px;border-radius:7px}
+ .diagram .node code,.diagram .node .owner{font-size:11px}
+ .diagram .node.sel:after{display:none}.diagram .node .label{font-size:11px}
+ .diagram .node .label .ic{display:none}.diagram .common{padding-inline:10px}
+ .diagram .common code{display:block}.diagram .join{font-size:10px}
+ .arch{grid-template-columns:minmax(0,1fr) 12% minmax(0,1fr)}.archhead{grid-template-columns:44% 12% 44%}
+ .archhead span:nth-child(2){visibility:hidden}.arch .stack{gap:10px}
+ .scenes .grow{display:none}#foot{font-size:11.5px;padding:8px 12px}.arch .node.unrelated{opacity:.73}
+}
+#topbar>.between>.row{flex-shrink:0}
+.file-name,.file-name small{letter-spacing:-.01em}
+@media(max-width:1360px){.file{padding-inline:5px;gap:6px}.file-name{font-size:12.5px;letter-spacing:-.015em}}
+@media(max-width:390px){.headtitle .route{gap:4px}.headtitle .route code{font-size:10.5px}.headtitle{overflow-wrap:anywhere}#topbar .row{gap:2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.chips{flex-wrap:wrap;justify-content:flex-start;column-gap:8px}.meta .hash,.brand .repo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.baseline{display:none;margin-top:8px;overflow-wrap:anywhere}.arch .node.unrelated{opacity:.8}
+.headtitle,.review p,.detail-head p,.scenes button,.route,.file,.grouphead,#foot{overflow-wrap:anywhere;white-space:normal}
+.tabs button:disabled{opacity:.52;cursor:default}
+@media(max-width:1120px){.baseline{display:block}}
+@media(max-width:590px){.app-header .brand b{display:block;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="app-header">
+ <div class="brand row"><span class="logo" data-icon="logo"></span><b>变更预演</b><span class="sep"></span><span class="repo"></span></div>
+ <nav id="views" class="seg" aria-label="主视图"><button data-view="flow" aria-pressed="true"><span data-icon="flow"></span>调用链</button><button data-view="arch" aria-pressed="false"><span data-icon="arch"></span>架构图</button></nav>
+ <div class="meta row"><span class="history row"><span data-icon="history"></span>基线</span><code class="hash"></code><span class="sep"></span><button class="iconbtn" data-toggle="left" title="切换文件栏" aria-label="切换文件栏" data-icon="left"></button><button class="iconbtn" data-toggle="right" title="切换详情栏" aria-label="切换详情栏" data-icon="right"></button></div>
+</header>
+<main id="main">
+ <div id="shade"></div>
+ <aside id="left" aria-label="变更文件">
+  <div class="pane-top between"><h2 class="row">变更文件 <span class="count" id="fileCount"></span></h2><div class="row"><button class="iconbtn" id="collapse" aria-label="折叠或展开分组" title="折叠或展开分组" data-icon="fold"></button><button class="iconbtn mobileLeft" data-toggle="left" aria-label="关闭文件栏" data-icon="x"></button></div></div>
+  <label class="search"><span data-icon="search"></span><input type="search" placeholder="搜索文件或方法" aria-label="搜索文件或方法" id="search"><kbd>/</kbd></label>
+  <div id="filter" class="chips"></div>
+  <div class="scroll" id="fileList"></div>
+ </aside>
+ <section id="center" aria-label="代码结构与变化">
+  <header id="topbar"></header>
+  <div id="board" class="scroll"></div>
+  <footer id="foot"></footer>
+ </section>
+ <aside id="right" aria-label="变更详情">
+  <div class="tabs" id="tabs"><button data-tab="method">方法对照</button><button data-tab="file">文件定义<span class="count" id="declCount"></span></button><button class="iconbtn" data-toggle="right" aria-label="关闭详情栏" title="关闭详情栏" data-icon="x"></button></div>
+  <div id="inspect" class="scroll" aria-live="polite"></div>
+ </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<script id="prototype" type="application/json">__PROTOTYPE_JSON__</script>
+<script>
+'use strict';
+const paths = {
+  logo: 'M6 4v16m0-9c0 4 12 3 12-3V4M15 7l3-3 3 3M3 17l3 3 3-3',
+  flow: 'M4 3h16v5H4zM4 16h16v5H4zM12 8v8m-3-3 3 3 3-3',
+  arch: 'M8 3h8v6H8zM2 16h7v5H2zM15 16h7v5h-7zM12 9v3H5.5v4M12 12h6.5v4',
+  down: 'm6 9 6 6 6-6',
+  rightward: 'm9 6 6 6-6 6',
+  x: 'M6 6l12 12M18 6 6 18',
+  left: 'M3 4h18v16H3zM9 4v16',
+  right: 'M3 4h18v16H3zM15 4v16',
+  fold: 'M5 3h14M5 21h14M12 6v12M9 9l3-3 3 3M9 15l3 3 3-3',
+  search: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 5 5',
+  history: 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+  file: 'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  exit: 'M6 18 18 6M7 6h11v11',
+  plus: 'M4 12h16M12 4v16',
+  minus: 'M4 12h16',
+  scenario: 'M5 4v11a4 4 0 0 0 4 4h10M5 8h14m-3-3 3 3-3 3m0 5 3 3-3 3',
+  circle: 'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M8 12l3 3 5-6',
+  copy: 'M8 8h12v13H8zM16 8V3H3v13h5',
+  info: 'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M12 11v5M12 7v.5',
+  code: 'M7 6l-6 6 6 6M17 6l6 6-6 6M14 4 10 20',
+  response: 'M20 5v8H4m6-6-6 6 6 6',
+  db: 'M3 6a9 3 0 1 0 18 0 9 3 0 1 0-18 0M3 6v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0',
+  check: 'M4 12l5 5 11-11',
+  skip: 'M5 5l11 7-11 7zM19 5v14',
+};
+const icon = (k) => '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[k] + '"/></svg>';
+const $ = (s) => document.querySelector(s),
+  all = (s) => Array.from(document.querySelectorAll(s));
+all('[data-icon]').forEach((e) =>
+  e.tagName === 'SPAN' && !e.classList.contains('logo')
+    ? (e.outerHTML = icon(e.dataset.icon))
+    : (e.innerHTML = icon(e.dataset.icon))
+);
+const esc = (x) =>
+  String(x).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const short = (p) => p.split('/').pop(),
+  mark = (k) => '<span class="mark ' + k + '">' + k + '</span>';
+function conn(shape, muted = false) {
+  const edges =
+    shape === 'split'
+      ? ['M50 0V36 Q50 47 48 47H24 Q22 47 22 60V95', 'M50 0V36 Q50 47 52 47H76 Q78 47 78 60V95']
+      : shape === 'merge'
+        ? ['M22 0V36Q22 47 24 47H48Q50 47 50 60V95', 'M78 0V36Q78 47 76 47H52Q50 47 50 60V95']
+        : shape === 'fork'
+          ? ['M22 0V95', 'M78 0V95']
+          : ['M50 0V95'];
+  const color = muted ? '#bdc7d8' : '#95a3b9';
+  const tips = shape === 'fork' || shape === 'split' ? [22, 78] : [50];
+  return (
+    '<svg class="connector" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+    edges
+      .map(
+        (p) =>
+          '<path d="' +
+          p +
+          '" vector-effect="non-scaling-stroke" fill="none" stroke="' +
+          color +
+          '" stroke-width="1.45" ' +
+          (muted ? 'stroke-dasharray="4 4"' : '') +
+          '/>'
+      )
+      .join('') +
+    tips
+      .map((x) => '<path d="M' + (x - 0.62) + ' 73 L' + x + ' 99 L' + (x + 0.62) + ' 73 Z" fill="' + color + '"/>')
+      .join('') +
+    '</svg>'
+  );
+}
+const mqLeft = matchMedia('(max-width:1120px)'),
+  mqRight = matchMedia('(max-width:875px)');
+function closePane(k, close) {
+  $('#main').classList.toggle('no-' + k, close);
+  all('[data-toggle="' + k + '"]').forEach((b) => b.setAttribute('aria-expanded', !close));
+}
+function adapt() {
+  closePane('left', mqLeft.matches);
+  closePane('right', mqRight.matches);
+}
+function reveal() {
+  if (mqLeft.matches) closePane('left', true);
+  closePane('right', false);
+}
+let toast;
+async function copyPath(t) {
+  let msg = '路径已复制';
+  try {
+    await navigator.clipboard.writeText(t);
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('.pathbar .path'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    msg = '路径已选中，请使用系统复制快捷键';
+  }
+  $('#toast').textContent = msg;
+  $('#toast').hidden = false;
+  clearTimeout(toast);
+  toast = setTimeout(() => ($('#toast').hidden = true), 1700);
+}
+
+const model = JSON.parse($('#prototype').textContent);
+const { files, changes, scenarios, flow } = model;
+const keys = Object.keys(files),
+  defs = Object.keys(changes);
+const status = { A: '新增', M: '修改', D: '删除', R: '移动', '=': '上下文' };
+const initial =
+  flow.find((id) => changes[id].kind !== '保留' && changes[id].after !== 'same') ||
+  flow.find((id) => changes[id].kind !== '保留') ||
+  flow[0];
+const state = {};
+const groups = new Map(),
+  byFile = new Map(keys.map((id) => [id, []]));
+function side(id, k) {
+  const change = changes[id];
+  if (k === 'after' && change.after === 'same') return { ...change.before, line: undefined };
+  return change[k];
+}
+function pathOf(file, k) {
+  return k === 'before' && files[file].change === 'R' ? files[file].from : files[file].path;
+}
+// 同名文件显示足以区分来源的路径后缀，完整路径仍可在详情中复制。
+const pathsInReview = [...new Set(keys.flatMap((i) => [pathOf(i, 'before'), pathOf(i, 'after')]))];
+const displayPath = new Map(
+  pathsInReview.map((p) => {
+    const parts = p.split('/');
+    let label = parts.pop();
+    while (
+      parts.length &&
+      pathsInReview.some((other) => other !== p && (other === label || other.endsWith('/' + label)))
+    ) {
+      label = parts.pop() + '/' + label;
+    }
+    return [p, label];
+  })
+);
+function fileName(i, k) {
+  return esc(displayPath.get(pathOf(i, k)));
+}
+for (const id of defs) {
+  const owners = new Set([side(id, 'before')?.file, side(id, 'after')?.file]);
+  for (const file of owners) if (file) byFile.get(file).push(id);
+}
+for (const id of keys) {
+  const f = files[id],
+    group = f.group || (f.change === '=' ? '上下文' : '计划改动');
+  if (!groups.has(group)) groups.set(group, []);
+  groups.get(group).push(id);
+}
+function selectStep(id, which) {
+  state.step = id;
+  state.which = side(id, which) ? which : which === 'before' ? 'after' : 'before';
+  state.file = side(id, state.which).file;
+  state.tab = 'method';
+}
+function selectFile(id) {
+  state.file = id;
+  state.tab = 'file';
+  const defsHere = byFile.get(id);
+  state.step = defsHere.includes(state.step) ? state.step : defsHere.find((i) => flow.includes(i)) || defsHere[0];
+  if (state.step) state.which = side(state.step, 'after')?.file === id ? 'after' : 'before';
+}
+function tree() {
+  const q = $('#search').value.trim().toLowerCase(),
+    filter = state.filter;
+  $('#fileCount').textContent = keys.filter((i) => files[i].change !== '=').length;
+  $('#filter').innerHTML = Object.keys(status)
+    .map((k) => {
+      const n = keys.filter((i) => files[i].change === k).length;
+      return n
+        ? '<button data-op="' +
+            k +
+            '" aria-pressed="' +
+            (filter === k) +
+            '">' +
+            mark(k) +
+            status[k] +
+            ' ' +
+            n +
+            '</button>'
+        : '';
+    })
+    .join('');
+  const hits = (id) => {
+    const f = files[id];
+    return (
+      (!filter || filter === f.change) &&
+      (!q ||
+        [
+          f.path,
+          f.from,
+          f.note,
+          ...byFile.get(id).flatMap((i) => [changes[i].title, changes[i].before?.name, changes[i].after?.name]),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(q))
+    );
+  };
+  const paired = state.step && side(state.step, state.which === 'after' ? 'before' : 'after')?.file;
+  $('#fileList').innerHTML =
+    Array.from(groups, ([g, ids], n) => {
+      const visible = ids.filter(hits),
+        open = !state.folded.has(n);
+      if (!visible.length) return '';
+      return (
+        '<section class="group"><button class="grouphead" data-group="' +
+        n +
+        '" aria-expanded="' +
+        open +
+        '">' +
+        icon('down') +
+        esc(g) +
+        '<span>' +
+        visible.length +
+        '</span></button>' +
+        (open
+          ? visible
+              .map((i) => {
+                const { path, change } = files[i];
+                return (
+                  '<button data-file="' +
+                  i +
+                  '" class="file ' +
+                  (i === state.file ? 'selected' : i === paired ? 'paired' : '') +
+                  '" aria-pressed="' +
+                  (i === state.file) +
+                  '" title="' +
+                  esc(path) +
+                  '">' +
+                  mark(change) +
+                  '<span class="file-name">' +
+                  esc(short(path)).replaceAll('.', '.<wbr>') +
+                  '<small>' +
+                  esc(path.slice(0, -short(path).length)) +
+                  '</small></span></button>'
+                );
+              })
+              .join('')
+          : '') +
+        '</section>'
+      );
+    }).join('') || '<div class="empty">没有匹配的文件或方法</div>';
+}
+function header() {
+  document.title = model.title + ' · ' + model.version;
+  $('.repo').textContent = model.version;
+  $('.hash').textContent = model.baseline;
+  $('.hash').title = model.baseline;
+  all('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+  $('#topbar').innerHTML =
+    '<div class="between"><div class="headtitle"><h1>' +
+    esc(model.title) +
+    '</h1><code class="route">' +
+    esc(model.entry) +
+    '</code></div><div class="row"><button class="iconbtn mobileLeft" data-toggle="left" aria-label="变更文件">' +
+    icon('left') +
+    '</button><button class="iconbtn mobileRight" data-toggle="right" aria-label="变更详情">' +
+    icon('right') +
+    '</button></div></div>' +
+    (state.view === 'flow'
+      ? '<div class="scenes"><span>' +
+        icon('scenario') +
+        '场景</span>' +
+        scenarios
+          .map(
+            (x, i) =>
+              '<button data-scene="' +
+              i +
+              '" aria-pressed="' +
+              (state.scene === i) +
+              '">' +
+              esc(x.name) +
+              '</button>'
+          )
+          .join('') +
+        '</div>'
+      : '') +
+    '<div class="subtle baseline">基线 · ' +
+    esc(model.baseline) +
+    '　' +
+    esc(model.version) +
+    '</div>';
+}
+function toolbar() {
+  return (
+    '<div class="toolbar"><div class="legend"><span><i class="dot old"></i>现状</span><span><i class="dot new"></i>拟议</span><span><i class="dot"></i>共用步骤</span></div><div class="seg" aria-label="版本视图">' +
+    ['现状', '对照', '拟议']
+      .map(
+        (l, i) =>
+          '<button data-version="' +
+          ['before', 'diff', 'after'][i] +
+          '" aria-pressed="' +
+          (state.version === ['before', 'diff', 'after'][i]) +
+          '">' +
+          l +
+          '</button>'
+      )
+      .join('') +
+    '</div></div>'
+  );
+}
+function drawFlow() {
+  const sc = scenarios[state.scene],
+    diff = state.version === 'diff';
+  let prev = false;
+  function lead(split, muted = false) {
+    const shape = split ? (prev ? 'fork' : 'split') : prev ? 'merge' : 'one';
+    prev = split;
+    return conn(shape, muted);
+  }
+  const skip = (id, k) => sc[k].skip?.includes(id);
+  function card(id, k, common = false) {
+    const def = side(id, k),
+      off = skip(id, k),
+      c = changes[id];
+    if (!def)
+      return (
+        '<div class="node inactive"><span class="label">' +
+        (k === 'before' ? '尚未引入' : '已移除') +
+        '</span></div>'
+      );
+    const highlight = state.step !== id ? '' : common || state.which === k ? ' sel' : ' pair';
+    const color = common ? 'common' : k === 'before' ? 'old' : 'new';
+    return (
+      '<button data-step="' +
+      id +
+      '" data-side="' +
+      k +
+      '" class="node ' +
+      color +
+      highlight +
+      (off ? ' inactive' : '') +
+      '"><span class="label">' +
+      icon(off ? 'skip' : common ? 'code' : k === 'before' ? 'minus' : 'plus') +
+      esc(c.title) +
+      (off ? ' · 未执行' : '') +
+      '</span><code>' +
+      esc(def.name) +
+      '</code><span class="owner">' +
+      fileName(def.file, k) +
+      '</span></button>'
+    );
+  }
+  const join = (text) =>
+    '<div class="join ' +
+    (text === '迁移' ? 'move' : '') +
+    '">' +
+    esc(text) +
+    '<svg aria-hidden="true" viewBox="0 0 48 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 6H46M40 1l6 5-6 5"/></svg></div>';
+  let html =
+    '<div class="node common"><span class="label">' +
+    icon('flow') +
+    '调用入口</span><code>' +
+    esc(model.entry) +
+    '</code></div>';
+  for (const id of flow) {
+    const c = changes[id],
+      kind = c.kind;
+    if (!diff && !side(id, state.version)) continue;
+    const common =
+      kind === '保留' &&
+      side(id, 'before').file === side(id, 'after').file &&
+      side(id, 'before').signature === side(id, 'after').signature &&
+      Boolean(skip(id, 'before')) === Boolean(skip(id, 'after'));
+    const split = diff && !common,
+      off = diff ? ['before', 'after'].every((k) => !side(id, k) || skip(id, k)) : skip(id, state.version);
+    html += lead(split, off);
+    if (split)
+      html +=
+        '<div class="level">' +
+        card(id, 'before') +
+        join(off ? '跳过' : kind === '保留' ? '路径变化' : kind) +
+        card(id, 'after') +
+        '</div>';
+    else html += card(id, diff ? 'after' : state.version, true);
+  }
+  const changed = diff && sc.before.result !== sc.after.result;
+  const outcome = (k, cls, label) =>
+    '<div class="node outcome ' +
+    cls +
+    '"><span class="label">' +
+    icon('response') +
+    label +
+    '</span><code>' +
+    esc(sc[k].result) +
+    '</code></div>';
+  html +=
+    lead(changed) +
+    (changed
+      ? '<div class="level">' +
+        outcome('before', 'old', '现有结果') +
+        join('变化') +
+        outcome('after', 'new', '预期结果') +
+        '</div>'
+      : outcome(
+          diff ? 'after' : state.version,
+          'common',
+          diff ? '预期结果一致' : state.version === 'before' ? '现有结果' : '预期结果'
+        ));
+  return toolbar() + '<div class="diagram ' + (diff ? '' : 'solo') + '">' + html + '</div>';
+}
+
+// 只展示明确提供的依赖。缺少依赖时按定义两侧的归属展示迁移。
+const direct = Boolean(model.dependencies?.length);
+const edges = direct
+  ? model.dependencies
+  : defs.map((id) => {
+      const from = side(id, 'before')?.file,
+        to = side(id, 'after')?.file;
+      return { from, to, label: changes[id].title, change: !from ? 'A' : !to ? 'D' : from === to ? '=' : 'R' };
+    });
+const incident = (e) => e.from === state.file || e.to === state.file;
+function architecture() {
+  const linked = edges.filter(incident);
+  const selected = new Set(linked.flatMap((e) => [e.from, e.to]));
+  function column(k) {
+    const ids = [...new Set(edges.map((e) => e[k]).filter(Boolean))];
+    const nodes = ids.map((i) => {
+      const sideName = k === 'from' && (!direct || files[i].change === 'D') ? 'before' : 'after';
+      const match = state.file === i ? 'sel' : selected.has(i) ? 'pair' : linked.length ? 'unrelated' : '';
+      return (
+        '<button class="node ' +
+        match +
+        '" data-file="' +
+        i +
+        '" title="' +
+        esc(pathOf(i, sideName)) +
+        '"><span class="label">' +
+        mark(files[i].change) +
+        fileName(i, sideName) +
+        '</span><span class="owner">' +
+        esc(files[i].note) +
+        '</span></button>'
+      );
+    });
+    return '<div class="stack ' + k + '">' + (nodes.join('') || '<div class="subtle">该侧无定义</div>') + '</div>';
+  }
+  const labels = direct ? ['调用方', '依赖方向', '依赖项'] : ['原归属', '职责去向', '拟议归属'];
+  return (
+    '<div class="archhead"><b>' +
+    labels[0] +
+    '</b><span>' +
+    labels[1] +
+    '</span><b>' +
+    labels[2] +
+    '</b></div><div class="arch diagram"><svg class="wires" aria-hidden="true"></svg>' +
+    column('from') +
+    column('to') +
+    '</div>'
+  );
+}
+function wires() {
+  const svg = $('.wires');
+  if (!svg) return;
+  const box = svg.getBoundingClientRect();
+  const lines = new Map();
+  for (const e of edges) if (e.from && e.to) lines.set(e.from + ' ' + e.to + ' ' + e.change, e);
+  svg.innerHTML = [...lines.values()]
+    .sort((a, b) => Number(incident(a)) - Number(incident(b)))
+    .map((e) => {
+      const a = $('.from [data-file="' + e.from + '"]').getBoundingClientRect();
+      const b = $('.to [data-file="' + e.to + '"]').getBoundingClientRect();
+      const x = a.right - box.left + 2,
+        y = a.top + a.height / 2 - box.top,
+        xx = b.left - box.left - 3,
+        yy = b.top + b.height / 2 - box.top,
+        m = (x + xx) / 2;
+      const stroke = { D: '#c44154', A: '#16865b', R: '#7060d6', '=': '#73839c' }[e.change];
+      return (
+        '<g opacity="' +
+        (incident(e) ? 1 : 0.55) +
+        '"><path d="M' +
+        x +
+        ' ' +
+        y +
+        ' C' +
+        m +
+        ' ' +
+        y +
+        ' ' +
+        m +
+        ' ' +
+        yy +
+        ' ' +
+        (xx - 5) +
+        ' ' +
+        yy +
+        '" fill="none" stroke="' +
+        stroke +
+        '" stroke-width="' +
+        (incident(e) ? 2.2 : 1.5) +
+        '" ' +
+        (e.change === 'D' ? 'stroke-dasharray="4 3"' : '') +
+        '/><path d="M' +
+        xx +
+        ' ' +
+        yy +
+        ' l-6 -4v8Z" fill="' +
+        stroke +
+        '"/></g>'
+      );
+    })
+    .join('');
+}
+function canvas() {
+  $('#board').innerHTML =
+    '<div class="boardwrap">' + (state.view === 'flow' ? drawFlow() : architecture()) + '</div>';
+  const hint =
+    state.view === 'arch'
+      ? direct
+        ? '直接依赖 · 绿色新增，红色虚线删除，灰色保留。'
+        : '按定义归属对照，紫线表示迁移，灰线表示仍在原文件。'
+      : scenarios[state.scene].note || '场景为设计预演，结果有待实现后验证。';
+  $('#foot').innerHTML = icon('info') + '<span>' + esc(hint) + '</span><button data-reset="1">重置视图</button>';
+  wires();
+}
+const review = (label, note) =>
+  '<div class="review"><div class="cap">' + icon('info') + esc(label) + '</div><p>' + esc(note) + '</p></div>';
+function sign(id, k) {
+  const def = side(id, k);
+  if (!def) return '';
+  const before = k === 'before',
+    other = side(id, before ? 'after' : 'before');
+  const a = def.signature,
+    b = other?.signature;
+  let text = esc(a);
+  if (b && b !== a) {
+    let start = 0,
+      end = 0;
+    while (start < Math.min(a.length, b.length) && a[start] === b[start]) start++;
+    while (end < Math.min(a.length, b.length) - start && a[a.length - end - 1] === b[b.length - end - 1]) end++;
+    text =
+      esc(a.slice(0, start)) +
+      '<mark>' +
+      esc(a.slice(start, a.length - end)) +
+      '</mark>' +
+      esc(a.slice(a.length - end));
+  }
+  return (
+    '<div class="block"><div class="block-title"><span class="pill ' +
+    (before ? 'minus' : 'plus') +
+    '">' +
+    icon(before ? 'minus' : 'plus') +
+    (before ? '现状' : '拟议') +
+    '</span></div><div class="snippet ' +
+    k +
+    '"><button class="codefile" data-file="' +
+    def.file +
+    '" title="' +
+    esc(pathOf(def.file, k)) +
+    '">' +
+    icon('file') +
+    '<span>' +
+    fileName(def.file, k) +
+    '</span><span class="ln">' +
+    (def.line ? 'L' + def.line : '') +
+    '</span></button><pre>' +
+    text +
+    '</pre></div></div>'
+  );
+}
+function method(id) {
+  if (!id) return '<div class="empty">此文件没有单独列出的定义。</div>';
+  const c = changes[id];
+  return (
+    '<div class="detail-head"><div class="between"><h2>' +
+    esc(c.title) +
+    '</h2><span class="pill edit">' +
+    esc(c.kind) +
+    '</span></div><p>' +
+    esc(c.note) +
+    '</p></div>' +
+    sign(id, 'before') +
+    sign(id, 'after') +
+    (c.review ? review('评审要点', c.review) : '')
+  );
+}
+function fileDetails() {
+  const i = state.file,
+    f = files[i];
+  let html =
+    '<div class="detail-head"><div class="row">' +
+    mark(f.change) +
+    '<b>' +
+    status[f.change] +
+    '</b></div><div class="pathbar between"><code class="path">' +
+    esc(f.path) +
+    '</code><button class="iconbtn" title="复制路径" data-copy="' +
+    esc(f.path) +
+    '" aria-label="复制路径">' +
+    icon('copy') +
+    '</button></div>' +
+    (f.from ? '<div class="path">原路径 · ' + esc(f.from) + '</div>' : '') +
+    '<p>' +
+    esc(f.note) +
+    '</p></div>';
+  const links = edges.filter(incident).map((e) => {
+    const other = e.from === i ? e.to : e.from;
+    return (
+      '<button class="file" data-file="' +
+      (other || i) +
+      '">' +
+      mark(e.change) +
+      '<span>' +
+      esc(e.label) +
+      '<small>' +
+      (other
+        ? i === other
+          ? '同文件'
+          : (e.from === i ? '→ ' : '← ') + fileName(other, e.from === i ? 'after' : 'before')
+        : status[e.change]) +
+      '</small></span></button>'
+    );
+  });
+  if (links.length)
+    html +=
+      '<div class="block"><div class="cap">' +
+      (direct ? '关联依赖' : '职责去向') +
+      '</div>' +
+      links.join('') +
+      '</div>';
+  const names = byFile.get(i);
+  if (!names.length) return html;
+  return (
+    html +
+    '<div class="block"><div class="cap">相关定义</div>' +
+    names
+      .map((id) => {
+        const c = changes[id],
+          k = side(id, 'after')?.file === i ? 'after' : 'before';
+        const move = c.kind === '迁移' ? (k === 'after' ? '迁入' : '迁出') : c.kind;
+        return (
+          '<button class="file ' +
+          (id === state.step ? 'selected' : '') +
+          '" data-step="' +
+          id +
+          '" data-side="' +
+          k +
+          '"><code class="grow">' +
+          esc(side(id, k).name) +
+          '</code><span class="small faint">' +
+          esc(move) +
+          '</span></button>'
+        );
+      })
+      .join('') +
+    '</div>'
+  );
+}
+function inspector() {
+  const count = byFile.get(state.file).length;
+  $('#declCount').textContent = count;
+  $('#declCount').hidden = !count;
+  $('[data-tab="method"]').disabled = !state.step;
+  all('[data-tab]').forEach((e) => e.setAttribute('aria-pressed', e.dataset.tab === state.tab));
+  $('#inspect').innerHTML = state.tab === 'file' ? fileDetails() : method(state.step);
+  $('#inspect').scrollTop = 0;
+}
+
+function update({ focus = false, top = false } = {}) {
+  const { file } = state;
+  if (focus) {
+    if (!$('#fileList [data-file="' + file + '"]')) {
+      state.filter = '';
+      $('#search').value = '';
+      state.folded.clear();
+    }
+    reveal();
+  }
+  tree();
+  header();
+  canvas();
+  inspector();
+  if (top) $('#board').scrollTop = 0;
+  if (focus) {
+    $('.file.selected')?.scrollIntoView({ block: 'nearest' });
+    $('.diagram .sel')?.scrollIntoView({ block: 'nearest' });
+  }
+}
+function reset() {
+  Object.assign(state, { view: 'flow', scene: 0, version: 'diff', filter: '', folded: new Set() });
+  selectStep(initial, 'after');
+  $('#search').value = '';
+  adapt();
+  update({ top: true });
+  $('#fileList').scrollTop = 0;
+}
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (e.target.id === 'shade') {
+    adapt();
+    return;
+  }
+  if (!button) return;
+  const d = button.dataset;
+  if (d.toggle) {
+    const closed = $('#main').classList.contains('no-' + d.toggle);
+    if (mqRight.matches) adapt();
+    closePane(d.toggle, !closed);
+  } else if (d.view) {
+    if (state.view !== d.view) {
+      state.view = d.view;
+      if (d.view === 'arch') state.tab = 'file';
+      else if (state.step && flow.includes(state.step)) state.tab = 'method';
+      update({ top: true });
+    }
+  } else if (d.op) {
+    state.filter = state.filter === d.op ? '' : d.op;
+    state.folded.clear();
+    tree();
+  } else if (d.group !== undefined) {
+    const n = +d.group;
+    state.folded.has(n) ? state.folded.delete(n) : state.folded.add(n);
+    tree();
+  } else if (d.file) {
+    selectFile(d.file);
+    if (state.version !== 'diff' && state.step && !side(state.step, state.version)) state.version = 'diff';
+    update({ focus: true });
+  } else if (d.step) {
+    selectStep(d.step, d.side);
+    if (state.version !== 'diff' && state.version !== d.side) state.version = 'diff';
+    update({ focus: true });
+  } else if (d.scene !== undefined) {
+    state.scene = +d.scene;
+    update();
+  } else if (d.version) {
+    state.version = d.version;
+    if (d.version !== 'diff') {
+      const first = flow.find((id) => side(id, d.version));
+      const id = state.step && side(state.step, d.version) ? state.step : first;
+      if (id) selectStep(id, d.version);
+    }
+    update();
+  } else if (d.tab) {
+    state.tab = d.tab;
+    inspector();
+  } else if (d.copy) copyPath(d.copy);
+  else if (d.reset) reset();
+  else if (button.id === 'collapse') {
+    state.folded = state.folded.size === groups.size ? new Set() : new Set([...groups.keys()].map((_, i) => i));
+    tree();
+  }
+});
+$('#search').addEventListener('input', () => {
+  state.folded.clear();
+  tree();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.activeElement === $('#search')) {
+      $('#search').value = '';
+      tree();
+    } else adapt();
+  }
+  if (e.key === '/' && !e.metaKey && !e.ctrlKey && document.activeElement !== $('#search')) {
+    e.preventDefault();
+    if (mqRight.matches) closePane('right', true);
+    closePane('left', false);
+    $('#search').focus();
+  }
+});
+mqLeft.addEventListener('change', adapt);
+mqRight.addEventListener('change', adapt);
+new ResizeObserver(wires).observe($('#board'));
+reset();
+</script>
+</body>
+</html>

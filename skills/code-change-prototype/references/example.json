@@ -1,0 +1,39 @@
+{
+  "title": "S03 · 拆分日志查询",
+  "entry": "GET /logs",
+  "baseline": "示例仓库 demo · 模拟基线",
+  "version": "v1 草案",
+  "files": {
+    "http": {"path":"demo/http/logs.ts","change":"M","note":"保留入参校验，改调新的查询模块。"},
+    "legacy": {"path":"demo/legacy/logs.ts","change":"D","note":"唯一调用方已列出，迁出查询后拟移除。"},
+    "query": {"path":"demo/logs/query.ts","change":"A","note":"集中处理分页和日志读取。"},
+    "test": {"path":"demo/test/logs.test.ts","change":"M","note":"核对未传条数、零值及越界时的数据库调用。","group":"验证"}
+  },
+  "changes": {
+    "route": {
+      "title":"接收请求","kind":"修改","note":"仅替换内部依赖。未传 limit 时仍取 50。",
+      "before":{"file":"http","name":"listLogs","signature":"listLogs(req: Request): Promise<Response>","line":12},
+      "after":"same"
+    },
+    "validate": {
+      "title":"校验范围","kind":"保留","note":"允许 1 到 100 的整数。",
+      "before":{"file":"http","name":"validLimit","signature":"validLimit(limit: number): boolean","line":5},
+      "after":"same"
+    },
+    "read": {
+      "title":"读取日志","kind":"迁移","note":"查询职责迁入 logs 模块，返回顺序保持时间倒序。",
+      "review":"确认旧导入已清理，未新增第二次查询。",
+      "before":{"file":"legacy","name":"readLogs","signature":"readLogs(limit: number): Promise<Log[]>","line":3},
+      "after":{"file":"query","name":"readLogs","signature":"readLogs(limit: number): Promise<Log[]>"}
+    }
+  },
+  "flow":["route","validate","read"],
+  "scenarios":[
+    {"name":"未传 limit","before":{"result":"HTTP 200 · 最多 50 条，读库一次"},"after":{"result":"HTTP 200 · 最多 50 条，读库一次"},"note":"准备 60 条记录，核对顺序和条数。"},
+    {"name":"limit = 0","before":{"result":"HTTP 400 · 不查库","skip":["read"]},"after":{"result":"HTTP 400 · 不查库","skip":["read"]}}
+  ],
+  "dependencies":[
+    {"from":"http","to":"legacy","change":"D","label":"旧查询"},
+    {"from":"http","to":"query","change":"A","label":"新查询"}
+  ]
+}
