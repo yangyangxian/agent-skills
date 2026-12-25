@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md)
 
-Two independent skills for coding agents. Use **Story Driven Development** to plan and review a change across clients or repositories. Use **Git Workflow** for branch selection, human review, and pull requests. The skill instructions are in Chinese. You can request responses in English.
+Use **Story Driven Development** to plan and review changes across clients or repositories, **Code Change Prototype** to review a proposed implementation, and **Git Workflow** for branches and pull requests. The skill instructions are in Chinese. You can request responses in English.
 
 ## Try Story Driven Development
 
@@ -22,10 +22,11 @@ Expect one row per Feature, a status, and a next step. For example, applying a d
 
 | Skill | What it does | Try saying |
 | --- | --- | --- |
-| [story-driven-development](skills/story-driven-development/SKILL.md) | Groups work by Story, tracks each Feature, and coordinates prototype approval, implementation, independent review, and integration. | “Resume S01. Check the approved prototype and current changes before planning the next step.” |
+| [story-driven-development](skills/story-driven-development/SKILL.md) | Organizes prototype approval, implementation, and delivery by Story. Tracks progress and acceptance checks by Feature. | “Resume S01. Check the approved prototype and current changes before planning the next step.” |
+| [code-change-prototype](skills/code-change-prototype/SKILL.md) | Builds an offline HTML preview of call paths, file changes, signatures, and dependencies. | “Use $code-change-prototype to preview extracting the log query. Show missing and invalid limits. Leave the application untouched.” |
 | [git-workflow](skills/git-workflow/SKILL.md) | Chooses a branch or worktree, keeps local changes available for review, and handles the approved PR and branch cleanup. | “Use git-workflow to inspect the current branch and recommend where to start this fix. Make no changes.” |
 
-Both skills work independently. When combining them, state which branch and commit rules to follow. For example, ask the agent to keep changes uncommitted until you review them.
+Each skill works independently. When combining them, state which branch and commit rules to follow. For example, ask the agent to keep changes uncommitted until you review them.
 
 ## Install for your client
 
@@ -49,7 +50,7 @@ npx skills add yangyangxian/agent-skills --skill story-driven-development -a cla
 npx skills add yangyangxian/agent-skills --skill story-driven-development -a cursor -g
 ```
 
-Replace the skill name with `git-workflow` to install it separately. To target multiple clients, use `-a codex claude-code cursor`. To pin the first release, use `yangyangxian/agent-skills@v1.0.0` as the source with a [CLI version that supports Git tags](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
+Replace the skill name with `code-change-prototype` or `git-workflow` to install it separately. To target multiple clients, use `-a codex claude-code cursor`. To pin the first release, use `yangyangxian/agent-skills@v1.0.0` as the source with a [CLI version that supports Git tags](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
 
 Or send this request to your agent.
 
@@ -59,7 +60,7 @@ Or send this request to your agent.
 
 Run `npx skills list -g` for a user-wide install or `npx skills list` in the project. Start a new session if needed. Ask the agent to name the loaded skill and summarize its review steps. For [Codex](https://developers.openai.com/codex/skills/) use `$story-driven-development`. For [Claude Code](https://code.claude.com/docs/en/skills) use `/story-driven-development`. You can also request the skill by its full name in plain language.
 
-If your client lacks CLI support, copy the entire selected folder under `skills/` into its [skill directory](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Keep `SKILL.md`, `agents/` and `references/` together when present. Open the project containing the installation or use a user-wide install if you work from a parent directory.
+If your client lacks CLI support, copy the entire selected folder under `skills/` into its [skill directory](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Keep `SKILL.md`, `agents/`, `references/`, `scripts/`, and `assets/` together when present. Open the project containing the installation or use a user-wide install if you work from a parent directory.
 
 ### Review Git defaults before enabling them
 
@@ -70,6 +71,14 @@ The CLI installs files. The [Git skill](skills/git-workflow/SKILL.md) also descr
 Under that workflow, **合并代码** authorizes committing the reviewed changes, pushing, opening or reusing a PR, rebasing and merging after required checks pass, and cleaning up merged branches. Tell the agent about any different policy before handing it a task.
 
 ## Review and verification
+
+For each Story that changes API or other backend code, `story-driven-development` invokes `code-change-prototype` once for the full Story. Review the code preview together with any UI prototype before implementing the Story. If the skill is unavailable, skip the code preview and continue with applicable UI, contract, and verification steps.
+
+The renderer uses Node.js 18+ with no package dependencies. To try the [sample](skills/code-change-prototype/references/example.json), run this command from the repository root with a new output path.
+
+```sh
+node skills/code-change-prototype/scripts/render.mjs skills/code-change-prototype/references/example.json preview.html
+```
 
 Story Driven Development uses an English-first multilingual prototype for UI work. Approve it before implementation. An independent reviewer checks the integrated changes. A client without subagents can prepare a handoff for a separate reviewer. Record outstanding checks until the reviewer or device is available. See [client capabilities](skills/story-driven-development/references/client-compatibility.md) and the [worked example](skills/story-driven-development/references/progress-template.md).
 
