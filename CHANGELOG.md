@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a deliverables checklist and made the lead agent responsible for one HTML acceptance report per delivered Story.
+- Story Driven Development now uses an Epic plan, one Feature list for scope and progress, and one acceptance document organized by Story, with a subsection for each Feature’s acceptance criteria.
 - Added [Code Change Prototype](skills/code-change-prototype/SKILL.md) for reviewing proposed call paths, file and method changes, and scenario outcomes offline.
 - Story Driven Development groups prototype review and implementation by Story. It uses the optional code preview for any Story that changes API or other backend code.
 

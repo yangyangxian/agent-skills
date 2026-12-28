@@ -14,15 +14,15 @@ npx skills add yangyangxian/agent-skills --skill story-driven-development -a cod
 
 Open a new session in that project and try a planning task.
 
-> Use $story-driven-development to plan date filtering for an audit log on web and mobile. List the first Story, its Features, and a testable acceptance check for each Feature. Stop after the plan. Leave code and Git untouched.
+> Use $story-driven-development to plan date filtering for an audit log on web and mobile. Outline the Epic, list the Features by Story, and write acceptance scenarios for the first Story. Stop before prototyping. Leave code and Git untouched.
 
-Expect one row per Feature, a status, and a next step. For example, applying a date range and clearing it are two checks for the same filter. Exporting filtered results can be tested separately.
+The Epic plan defines the scope and business rules. One Feature list describes each capability and tracks progress. One acceptance document groups criteria by Story. Each Feature row links to its own subsection covering cases such as applying a date range, clearing it, and rejecting a reversed range. Each case specifies preconditions, an action, and an observable outcome.
 
 ## Choose a skill
 
 | Skill | What it does | Try saying |
 | --- | --- | --- |
-| [story-driven-development](skills/story-driven-development/SKILL.md) | Organizes prototype approval, implementation, and delivery by Story. Tracks progress and acceptance checks by Feature. | “Resume S01. Check the approved prototype and current changes before planning the next step.” |
+| [story-driven-development](skills/story-driven-development/SKILL.md) | Plans an Epic, tracks Features in one table, and uses acceptance scenarios to guide Story prototypes, implementation, and review. | “Resume S01. Check the approved prototype and current changes before planning the next step.” |
 | [code-change-prototype](skills/code-change-prototype/SKILL.md) | Builds an offline HTML preview of call paths, file changes, signatures, and dependencies. | “Use $code-change-prototype to preview extracting the log query. Show missing and invalid limits. Leave the application untouched.” |
 | [git-workflow](skills/git-workflow/SKILL.md) | Chooses a branch or worktree, keeps local changes available for review, and handles the approved PR and branch cleanup. | “Use git-workflow to inspect the current branch and recommend where to start this fix. Make no changes.” |
 
@@ -80,7 +80,9 @@ The renderer uses Node.js 18+ with no package dependencies. To try the [sample](
 node skills/code-change-prototype/scripts/render.mjs skills/code-change-prototype/references/example.json preview.html
 ```
 
-Story Driven Development uses an English-first multilingual prototype for UI work. Approve it before implementation. An independent reviewer checks the integrated changes. A client without subagents can prepare a handoff for a separate reviewer. Record outstanding checks until the reviewer or device is available. See [client capabilities](skills/story-driven-development/references/client-compatibility.md) and the [worked example](skills/story-driven-development/references/progress-template.md).
+The lead agent follows the [deliverables checklist](skills/story-driven-development/SKILL.md#文档交付清单). Implementers supply test evidence and reviewers independently verify the integrated changes. The lead agent checks the integrated version and maintains one HTML acceptance report per delivered Story, updating it after fixes.
+
+Story Driven Development uses an English-first multilingual prototype for UI work. Approve it before implementation. A client without subagents can prepare a handoff for a separate reviewer. Record outstanding checks until the reviewer or device is available. See [client capabilities](skills/story-driven-development/references/client-compatibility.md) and the [worked example](skills/story-driven-development/references/progress-template.md).
 
 ## Maintain an installation
 

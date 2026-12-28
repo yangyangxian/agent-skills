@@ -14,15 +14,15 @@ npx skills add yangyangxian/agent-skills --skill story-driven-development -a cod
 
 在该项目中新开会话，试着发送以下需求。
 
-> 用 $story-driven-development 规划 Web 和移动端的操作日志日期筛选。拆出第一个 Story、包含的 Feature 以及每个 Feature 的验收项。只输出计划，先不要改代码或操作 Git。
+> 用 $story-driven-development 规划 Web 和移动端的操作日志日期筛选。写出 Epic 计划，按 Story 列出 Feature，再细化首个 Story 的验收场景。停在原型制作前，不改代码或操作 Git。
 
-你应该能看到一张进度表，每个 Feature 占一行，列出进度和下一步。例如，选择日期和清空日期是同一项筛选功能的两项验收，导出筛选结果可以作为单独的 Feature。
+Epic 计划说明范围和业务规则。一张 Feature 列表逐行描述功能并跟踪进度。一份验收文档按 Story 划分章节，列表中的每个 Feature 可直达对应小节。例如，日期筛选下分别写明选择日期、清空日期和拒绝反向区间的前提、操作与预期结果。
 
 ## 选择工作流程
 
 | Skill | 适用场景 | 可以这样说 |
 | --- | --- | --- |
-| [story-driven-development](skills/story-driven-development/SKILL.md) | 按 Story 制作和评审原型、实施与交付，按 Feature 跟踪进度和验收 | “继续 S01，先核对已确认的原型和本地改动，列出下一步。” |
+| [story-driven-development](skills/story-driven-development/SKILL.md) | 规划 Epic，用一张表跟踪 Feature，按验收场景组织 Story 原型、实施和复核 | “继续 S01，先核对已确认的原型和本地改动，列出下一步。” |
 | [code-change-prototype](skills/code-change-prototype/SKILL.md) | 在离线页面中对照调用链、文件、方法签名和架构 | “用 $code-change-prototype 预演拆分日志查询，展示缺参和非法条数的结果，先不改业务代码。” |
 | [git-workflow](skills/git-workflow/SKILL.md) | 选择分支或 worktree，保留本地改动供人工评审，授权后合并并清理分支 | “用 git-workflow 检查当前分支，建议在哪里开始修复，暂时不要改动。” |
 
@@ -89,7 +89,9 @@ CLI 负责安装文件。[git-workflow](skills/git-workflow/SKILL.md) 另有“�
 node skills/code-change-prototype/scripts/render.mjs skills/code-change-prototype/references/example.json preview.html
 ```
 
-涉及界面时，Story Driven Development 会先制作默认英文的多语言原型，确认后再实施。集成版本需要独立复核。如果客户端不支持子 Agent，可以准备交接材料交给独立评审者。缺少评审或真机验证证据时，保留待验项。详见[客户端能力适配](skills/story-driven-development/references/client-compatibility.md)和[进度表示例](skills/story-driven-development/references/progress-template.md)。
+主 Agent 按[文档交付清单](skills/story-driven-development/SKILL.md#文档交付清单)核对文件。实施者提供自测证据，评审者独立复验。主 Agent 验收集成版本并为每个交付的 Story 维护一份 HTML 验收报告。返修更新原文件。
+
+涉及界面时，Story Driven Development 会先制作默认英文的多语言原型，确认后再实施。如果客户端不支持子 Agent，可以准备交接材料交给独立评审者。缺少评审或真机验证证据时，保留待验项。详见[客户端能力适配](skills/story-driven-development/references/client-compatibility.md)和[计划与验收示例](skills/story-driven-development/references/progress-template.md)。
 
 ## 检查、更新和卸载
 

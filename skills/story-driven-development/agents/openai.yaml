@@ -1,4 +1,4 @@
 interface:
   display_name: "按 Story 协作开发"
-  short_description: "按 Story 评审 UI 和后端代码原型、组织实施和交付，按 Feature 验收"
-  default_prompt: "使用 $story-driven-development 组织这项长程开发，按 Story 统一评审适用的原型，确认后在各自的 Story 分支实施，等我确认后再合入主分支。"
+  short_description: "规划 Epic 和 Feature 列表，按场景验收，按 Story 评审原型并交付 HTML 报告"
+  default_prompt: "使用 $story-driven-development 先写 Epic 计划和 Feature 列表，再细化验收场景与适用原型，按 Story 评审后实施，由主 Agent 交付 HTML 验收报告，等我确认后再合入主分支。"
