@@ -5,6 +5,12 @@ description: 在 Git 开发任务中选择工作区、处理人工 review 并按
 
 # Git 工作流
 
+- Git 操作默认使用 `git` 命令行。GitHub 的 PR 和检查可用 `gh` 或已授权的 GitHub 接口。仅在用户明确要求使用 GitHub Desktop 时，才通过 Computer Use 操作它。
+- 命令行遇到网络或认证问题时，先按本机约定排查代理和凭据配置。仍受阻时说明原因和所需操作，不自动切换到 GitHub Desktop。
+- 写入前核对目标仓库、分支、HEAD 和暂存区。若用户同时操作同一工作区导致状态变化，先重新核对本次改动范围，避免误提交或覆盖用户改动。
+
+## 分支与合并
+
 - 新任务：当前在主分支时，就地创建 feature branch；已在 feature branch 时，从主分支另建 worktree 和任务分支。
 - 继续任务（含 review 返修）：根据分支名、路径或 PR 找回并复用本任务的 worktree 和分支。归属不清时先核实。
 - 本地验证后保留未提交改动，等待人工 review。
