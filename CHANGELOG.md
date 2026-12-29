@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Story Driven Development prioritizes reuse of existing prototype components and leaves UI specifics to project guidelines or dedicated UI skills.
 - Git Workflow now uses the Git CLI by default, checks for concurrent changes before writing, and uses GitHub Desktop only on explicit request.
 - Story Driven Development now keeps one file per deliverable, labels each with a two-part version, and uses Git history for previous revisions.
 - Added a deliverables checklist and made the lead agent responsible for one HTML acceptance report per delivered Story.

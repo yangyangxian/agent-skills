@@ -82,7 +82,7 @@ node skills/code-change-prototype/scripts/render.mjs skills/code-change-prototyp
 
 The lead agent follows the [deliverables checklist](skills/story-driven-development/SKILL.md#文档交付清单). Implementers supply test evidence and reviewers independently verify the integrated changes. The lead agent checks the integrated version and maintains one HTML acceptance report per delivered Story, updating it after fixes.
 
-Story Driven Development uses an English-first multilingual prototype for UI work. Approve it before implementation. A client without subagents can prepare a handoff for a separate reviewer. Record outstanding checks until the reviewer or device is available. See [client capabilities](skills/story-driven-development/references/client-compatibility.md) and the [worked example](skills/story-driven-development/references/progress-template.md).
+For UI work, build an interactive prototype and reuse existing components where they fit. Follow the project's design guidance or a relevant UI skill. A client without subagents can prepare a handoff for a separate reviewer. Record outstanding checks until the reviewer or device is available. See [client capabilities](skills/story-driven-development/references/client-compatibility.md) and the [worked example](skills/story-driven-development/references/progress-template.md).
 
 ## Maintain an installation
 

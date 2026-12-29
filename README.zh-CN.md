@@ -91,7 +91,7 @@ node skills/code-change-prototype/scripts/render.mjs skills/code-change-prototyp
 
 主 Agent 按[文档交付清单](skills/story-driven-development/SKILL.md#文档交付清单)核对文件。实施者提供自测证据，评审者独立复验。主 Agent 验收集成版本并为每个交付的 Story 维护一份 HTML 验收报告。返修更新原文件。
 
-涉及界面时，Story Driven Development 会先制作默认英文的多语言原型，确认后再实施。如果客户端不支持子 Agent，可以准备交接材料交给独立评审者。缺少评审或真机验证证据时，保留待验项。详见[客户端能力适配](skills/story-driven-development/references/client-compatibility.md)和[计划与验收示例](skills/story-driven-development/references/progress-template.md)。
+涉及界面时，先制作交互原型，优先复用已有的共用组件。具体设计遵循项目 UI 规范或适用的专项 Skill。如果客户端不支持子 Agent，可以准备交接材料交给独立评审者。缺少评审或真机验证证据时，保留待验项。详见[客户端能力适配](skills/story-driven-development/references/client-compatibility.md)和[计划与验收示例](skills/story-driven-development/references/progress-template.md)。
 
 ## 检查、更新和卸载
 
